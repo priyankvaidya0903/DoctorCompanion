@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AAYNA Aesthetic Consult Companion</title>
+<style>
+  :root{
+    --blush:#f7e9e4;
+    --blush-deep:#efd3ca;
+    --gold:#c19a5b;
+    --gold-dark:#a67f43;
+    --ink:#2b2320;
+    --ink-soft:#6b5f58;
+    --card:#ffffff;
+    --line:#e8ddd6;
+    --good:#3f7a5c;
+    --warn:#b5651d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    background:linear-gradient(180deg,var(--blush) 0%, #fbf6f3 320px, #fbf6f3 100%);
+    color:var(--ink);
+  }
+  #app{max-width:880px;margin:0 auto;padding:0 20px 60px;}
+  header.brand{
+    display:flex;align-items:center;gap:14px;
+    padding:28px 4px 18px;
+  }
+  .logo{
+    width:52px;height:52px;border-radius:50%;
+    background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:700;letter-spacing:1px;
+    box-shadow:0 4px 14px rgba(166,127,67,.35);
+    flex-shrink:0;
+  }
+  header.brand h1{font-size:20px;margin:0;letter-spacing:.3px;}
+  header.brand p{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft);}
+
+  .stepper{display:flex;gap:6px;margin:6px 0 26px;}
+  .stepper .dot{
+    flex:1;height:5px;border-radius:4px;background:var(--line);transition:background .25s;
+  }
+  .stepper .dot.active{background:var(--gold);}
+  .stepper .dot.done{background:var(--gold-dark);}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 26px 24px;margin-bottom:18px;
+    box-shadow:0 2px 10px rgba(43,35,32,.04);
+  }
+  .step{display:none;}
+  .step.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  h2.step-title{font-size:17px;margin:0 0 4px;}
+  p.step-sub{font-size:13px;color:var(--ink-soft);margin:0 0 20px;}
+
+  label.field-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin:14px 0 6px;}
+  input[type=text], input[type=number], select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    font-size:14px;background:#fdfbfa;color:var(--ink);
+  }
+  input[type=text]:focus, input[type=number]:focus, select:focus{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .upload-box{
+    border:2px dashed var(--blush-deep);border-radius:14px;padding:26px;
+    text-align:center;cursor:pointer;background:#fffaf8;transition:border-color .2s;
+  }
+  .upload-box:hover{border-color:var(--gold);}
+  .upload-box input{display:none;}
+  .upload-hint{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  #photoPreviewWrap{display:none;margin-top:16px;text-align:center;}
+  #photoPreviewWrap img{max-width:220px;border-radius:12px;border:1px solid var(--line);}
+
+  .btn-row{display:flex;justify-content:space-between;margin-top:24px;gap:10px;}
+  button{
+    font-family:inherit;font-size:14px;font-weight:600;border:none;border-radius:10px;
+    padding:11px 20px;cursor:pointer;transition:transform .1s, opacity .2s;
+  }
+  button:active{transform:scale(.98);}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#fff;}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
+  .btn-ghost:hover{background:#f5f0ed;}
+
+  .finding{
+    display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:12px;margin-bottom:10px;background:#fdfbfa;
+  }
+  .finding input{margin-top:3px;}
+  .finding .region{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--gold-dark);font-weight:700;}
+  .finding .label{font-size:13.5px;font-weight:600;margin-top:2px;}
+  .finding .note{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .ai-badge{
+    display:inline-block;font-size:10.5px;background:#eef0e6;color:var(--good);
+    padding:2px 8px;border-radius:20px;font-weight:700;margin-bottom:14px;
+  }
+  .proto-note{
+    font-size:11.5px;color:var(--ink-soft);background:#f6f2ee;border-radius:10px;
+    padding:10px 12px;margin-top:16px;line-height:1.5;
+  }
+
+  .qgroup{margin-bottom:18px;}
+  .qgroup .qtitle{font-size:13.5px;font-weight:600;margin-bottom:8px;}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .opt{
+    border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;
+    cursor:pointer;background:#fdfbfa;user-select:none;
+  }
+  .opt.selected{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700;}
+
+  .rec-card{
+    border:1px solid var(--blush-deep);border-radius:16px;padding:22px;background:#fffaf7;margin-bottom:14px;
+  }
+  .rec-card.primary{border-color:var(--gold);background:linear-gradient(180deg,#fff8ef,#fffaf7);}
+  .rec-rank{font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--gold-dark);text-transform:uppercase;}
+  .rec-name{font-size:19px;font-weight:700;margin:4px 0 2px;}
+  .rec-tagline{font-size:13px;color:var(--ink-soft);margin-bottom:12px;}
+  .rec-meta{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;}
+  .rec-meta div{font-size:12px;}
+  .rec-meta div b{display:block;font-size:12.5px;color:var(--ink);}
+  .rec-score{
+    float:right;background:var(--gold);color:#fff;font-weight:700;font-size:13px;
+    border-radius:20px;padding:4px 12px;
+  }
+  ul.rationale{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7;}
+  .safety-note{
+    margin-top:16px;padding:12px 14px;border-radius:10px;background:#fdf3e8;color:var(--warn);
+    font-size:12.5px;border:1px solid #eddcc4;line-height:1.6;
+  }
+  .disclaimer{
+    font-size:11.5px;color:var(--ink-soft);margin-top:18px;border-top:1px dashed var(--line);
+    padding-top:12px;line-height:1.6;
+  }
+
+  #reportArea{display:none;}
+  .report-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold);padding-bottom:14px;margin-bottom:18px;}
+  .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px;margin-bottom:16px;}
+  .report-grid div b{display:block;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;}
+  .sig-row{display:flex;justify-content:space-between;margin-top:50px;}
+  .sig-line{width:220px;border-top:1px solid var(--ink);padding-top:6px;font-size:12px;text-align:center;color:var(--ink-soft);}
+
+  @media print{
+    body{background:#fff;}
+    .stepper, .btn-row, header.brand{display:none !important;}
+    #app > .card{display:none !important;}
+    #app > .card#step5{display:block !important;}
+    #step5 > .step-title, #step5 > .step-sub{display:none !important;}
+    #printCard{display:block !important;box-shadow:none;border:none;}
+    #reportArea{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1>AAYNA Aesthetic Consult Companion</h1>
+      <p>Photo-guided procedure recommendation &middot; doctor-confirmed &middot; consult-ready report</p>
+    </div>
+  </header>
+
+  <div class="stepper">
+    <div class="dot" data-step="1"></div>
+    <div class="dot" data-step="2"></div>
+    <div class="dot" data-step="3"></div>
+    <div class="dot" data-step="4"></div>
+    <div class="dot" data-step="5"></div>
+  </div>
+
+  <!-- STEP 1: Patient + Photo -->
+  <div class="card step active" id="step1">
+    <h2 class="step-title">1. Patient & Photo</h2>
+    <p class="step-sub">Start a new consult by capturing basic details and the assessment photo.</p>
+
+    <label class="field-label">Patient name (optional)</label>
+    <input type="text" id="pName" placeholder="e.g. Patient initials or file no.">
+
+    <label class="field-label">Age</label>
+    <input type="number" id="pAge" placeholder="e.g. 42" min="16" max="90">
+
+    <label class="field-label">Consult photo</label>
+    <div class="upload-box" id="uploadBox">
+      <div id="uploadLabel">📷 Click to upload a front-facing photo</div>
+      <div class="upload-hint">JPG or PNG, good frontal lighting recommended</div>
+      <input type="file" id="photoInput" accept="image/*">
+    </div>
+    <div id="photoPreviewWrap"><img id="photoPreview" alt="Preview"></div>
+    <canvas id="hiddenCanvas" style="display:none;"></canvas>
+
+    <div class="btn-row">
+      <span></span>
+      <button class="btn-primary" id="toStep2" disabled>Analyse Photo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: AI Suggested Findings -->
+  <div class="card step" id="step2">
+    <h2 class="step-title">2. AI-Suggested Findings</h2>
+    <span class="ai-badge">AI ANALYSIS · REVIEW & CONFIRM</span>
+    <p class="step-sub">The findings below are generated from the uploaded photo. Please review, adjust, and confirm before continuing — this step does not replace clinical judgement.</p>
+
+    <div id="findingsList"></div>
+
+    <div class="proto-note">
+      <b>Prototype note:</b> this build derives findings from simple on-device image signals (regional contrast, brightness, edge density) as a stand-in for a full vision-model analysis. In production, this step would call Claude's vision model against the uploaded photo for a clinical-grade read, with the same doctor-confirmation step preserved.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="goToStep(1)">← Back</button>
+      <button class="btn-primary" onclick="goToStep(3)">Continue to Questions →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Doctor Questionnaire -->
+  <div class="card step" id="step3">
+    <h2 class="step-title">3. Doctor's Assessment</h2>
+    <p class="step-sub">A few clinical questions to confirm the treatment direction. These answers — not the AI step — drive the final recommendation.</p>
+
+    <div class="qgroup">
+      <div class="qtitle">Primary concern</div>
+      <div class="opts" data-q="concern">
+        <div class="opt" data-v="laxity">Skin laxity / sagging</div>
+        <div class="opt" data-v="volume">Volume loss / hollowing</div>
+        <div class="opt" data-v="texture">Texture, scars or pores</div>
+        <div class="opt" data-v="pigmentation_quality">Overall skin quality / pigmentation</div>
+        <div class="opt" data-v="body_contour">Body contouring</div>
+      </div>
+    </div>
+
+    <div class="qgroup">
+      <div class="qtitle">Severity / grade</div>
+      <div class="opts" data-q="severity">
+        <div class="opt" data-v="mild">Mild</div>
+        <div class="opt" data-v="moderate">Moderate</div>
+        <div class="opt" data-v="severe">Severe</div>
+      </div>
+    </div>
+
+    <div class="qgroup">
+      <div class="qtitle">Primary treatment area</div>
+      <div class="opts" data-q="area">
+        <div class="opt" data-v="face_upper">Upper face (brow / eyes)</div>
+        <div class="opt" data-v="face_mid">Mid face (cheeks / nasolabial area)</div>
+        <div class="opt" data-v="face_lower">Lower face (jowls / jawline)</div>
+        <div class="opt" data-v="neck">Neck</div>
+        <div class="opt" data-v="body">Body</div>
+      </div>
+    </div>
+
+    <div class="qgroup">
+      <div class="qtitle">Downtime the patient can accept</div>
+      <div class="opts" data-q="downtime">
+        <div class="opt" data-v="none">None — same-day activities</div>
+        <div class="opt" data-v="minimal">Minimal — 1–2 days</div>
+        <div class="opt" data-v="moderate">Moderate — 3–5 days</div>
+      </div>
+    </div>
+
+    <div class="qgroup">
+      <div class="qtitle">Budget tier</div>
+      <div class="opts" data-q="budget">
+        <div class="opt" data-v="economy">Economy</div>
+        <div class="opt" data-v="mid">Mid-range</div>
+        <div class="opt" data-v="premium">Premium</div>
+      </div>
+    </div>
+
+    <div class="qgroup">
+      <div class="qtitle">Age band</div>
+      <div class="opts" data-q="age">
+        <div class="opt" data-v="under35">Under 35</div>
+        <div class="opt" data-v="mid_age">35–50</div>
+        <div class="opt" data-v="over50">Over 50</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="goToStep(2)">← Back</button>
+      <button class="btn-primary" id="toStep4" onclick="computeRecommendation()">Get Recommendation →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Recommendation -->
+  <div class="card step" id="step4">
+    <h2 class="step-title">4. Recommended Procedure</h2>
+    <p class="step-sub">Ranked by fit to the doctor's answers above. Final decision rests with the treating physician.</p>
+
+    <div id="recList"></div>
+    <div id="safetyNote"></div>
+
+    <div class="disclaimer">
+      This tool provides decision support only, based on the inputs supplied. It does not constitute a diagnosis or a substitute for in-person clinical examination. The treating physician must confirm suitability, rule out contraindications, and obtain informed consent before proceeding.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="goToStep(3)">← Back</button>
+      <button class="btn-primary" onclick="buildReport()">Generate Consult Report →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Report -->
+  <div class="card step" id="step5">
+    <h2 class="step-title">5. Consult Report</h2>
+    <p class="step-sub">Review below, then print or save as PDF using your browser's print dialog.</p>
+
+    <div class="card" id="printCard" style="border:1px solid var(--line);">
+      <div id="reportArea">
+        <div class="report-header">
+          <div>
+            <div class="logo" style="width:38px;height:38px;font-size:16px;">A</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;font-size:15px;">AAYNA Aesthetic Consult Companion</div>
+            <div style="font-size:11px;color:var(--ink-soft);" id="reportDate"></div>
+          </div>
+        </div>
+        <div class="report-grid" id="reportPatientGrid"></div>
+        <div id="reportPhotoWrap" style="margin-bottom:16px;"></div>
+        <div id="reportFindings" style="margin-bottom:16px;"></div>
+        <div id="reportAnswers" style="margin-bottom:16px;"></div>
+        <div id="reportRecommendation"></div>
+        <div class="disclaimer">
+          This report reflects decision-support output generated from the inputs above. It is not a diagnosis. Treatment must be confirmed by the treating physician following in-person examination and informed consent.
+        </div>
+        <div class="sig-row">
+          <div class="sig-line">Doctor's Signature</div>
+          <div class="sig-line">Date</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="goToStep(4)">← Back</button>
+      <button class="btn-primary" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- State ---------------- */
+const state = {
+  patient: { name:'', age:'' },
+  photoDataURL: null,
+  findings: [],
+  answers: {},
+  recs: []
+};
+
+/* ---------------- Step navigation ---------------- */
+function goToStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  document.querySelectorAll('.stepper .dot').forEach(d=>{
+    const s = +d.dataset.step;
+    d.classList.toggle('active', s===n);
+    d.classList.toggle('done', s<n);
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------------- Step 1: Upload ---------------- */
+document.getElementById('uploadBox').addEventListener('click', ()=>document.getElementById('photoInput').click());
+document.getElementById('photoInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    state.photoDataURL = ev.target.result;
+    document.getElementById('photoPreview').src = state.photoDataURL;
+    document.getElementById('photoPreviewWrap').style.display='block';
+    document.getElementById('uploadLabel').textContent = '✅ Photo loaded — click to replace';
+    document.getElementById('toStep2').disabled = false;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('toStep2').addEventListener('click', ()=>{
+  analyzePhoto();
+  goToStep(2);
+});
+
+/* ---------------- Step 2: lightweight image-derived "AI" findings ---------------- */
+function analyzePhoto(){
+  const img = document.getElementById('photoPreview');
+  const canvas = document.getElementById('hiddenCanvas');
+  const w = 180, h = 180;
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+
+  let bands;
+  try{
+    bands = [0,1,2].map(i=>{
+      const data = ctx.getImageData(0, Math.floor(i*h/3), w, Math.floor(h/3)).data;
+      let sum=0, sumSq=0, edge=0, n=0;
+      for(let p=0; p<data.length; p+=4){
+        const lum = 0.299*data[p] + 0.587*data[p+1] + 0.114*data[p+2];
+        sum += lum; sumSq += lum*lum; n++;
+        if(p>3){
+          const prevLum = 0.299*data[p-4]+0.587*data[p-3]+0.114*data[p-2];
+          edge += Math.abs(lum-prevLum);
+        }
+      }
+      const mean = sum/n;
+      const variance = sumSq/n - mean*mean;
+      return { mean, variance, edge: edge/n };
+    });
+  }catch(err){
+    // canvas may be tainted for cross-origin/local file edge cases — fall back to neutral values
+    bands = [{mean:120,variance:400,edge:6},{mean:120,variance:400,edge:6},{mean:120,variance:400,edge:6}];
+  }
+
+  const [upper, mid, lower] = bands;
+  const findings = [];
+
+  findings.push({
+    region:'Upper face',
+    label: upper.variance > 420 ? 'Fine lines / brow area texture cues detected' : 'Upper face appears relatively smooth',
+    note: `Local contrast signal: ${upper.variance.toFixed(0)} (higher = more texture variation)`,
+    checked: upper.variance > 420
+  });
+  findings.push({
+    region:'Mid face',
+    label: mid.mean < 110 ? 'Possible shadowing suggestive of volume loss (cheeks)' : 'Cheek volume appears well-supported',
+    note: `Brightness signal: ${mid.mean.toFixed(0)} (lower = more shadow/hollowing)`,
+    checked: mid.mean < 110
+  });
+  findings.push({
+    region:'Mid face',
+    label: mid.variance > 500 ? 'Texture / pigmentation irregularity cues' : 'Skin tone appears relatively even',
+    note: `Local contrast signal: ${mid.variance.toFixed(0)}`,
+    checked: mid.variance > 500
+  });
+  findings.push({
+    region:'Lower face',
+    label: lower.edge > 8 ? 'Jawline definition / lower-face laxity cues' : 'Jawline contour appears well-defined',
+    note: `Edge-density signal: ${lower.edge.toFixed(1)} (higher = softer contour edges)`,
+    checked: lower.edge > 8
+  });
+
+  state.findings = findings;
+  renderFindings();
+}
+
+function renderFindings(){
+  const wrap = document.getElementById('findingsList');
+  wrap.innerHTML = '';
+  state.findings.forEach((f, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'finding';
+    div.innerHTML = `
+      <input type="checkbox" id="f${idx}" ${f.checked?'checked':''} onchange="state.findings[${idx}].checked=this.checked">
+      <div>
+        <div class="region">${f.region}</div>
+        <div class="label">${f.label}</div>
+        <div class="note">${f.note}</div>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+/* ---------------- Step 3: Questionnaire ---------------- */
+document.querySelectorAll('.opts').forEach(group=>{
+  const q = group.dataset.q;
+  group.querySelectorAll('.opt').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      group.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      state.answers[q] = opt.dataset.v;
+    });
+  });
+});
+
+/* ---------------- Step 4: Recommendation engine ---------------- */
+const PROCEDURES = {
+  ulthera: { name:'Ulthera (HIFU)', tagline:'Non-surgical ultrasound lift for mild-to-moderate sagging', downtime:'None — same-day activities', sessions:'1 session, results build over 2–3 months', duration:'12–18 months' },
+  thermage: { name:'Thermage (Monopolar RF)', tagline:'Radiofrequency skin tightening & collagen remodeling', downtime:'None — same-day activities', sessions:'1 session, gradual improvement over 4–6 months', duration:'12+ months' },
+  filler: { name:'Dermal Filler', tagline:'Volume restoration for hollows, folds & contour loss', downtime:'Minimal — 1–2 days (mild bruising/swelling possible)', sessions:'1 session, touch-up as needed', duration:'6–18 months' },
+  exilis: { name:'Exilis (RF + Ultrasound)', tagline:'Gentle tightening & contouring for early laxity, face or body', downtime:'None — same-day activities', sessions:'4–6 sessions, spaced 1–2 weeks apart', duration:'6–12 months' },
+  mnrf: { name:'MNRF (Microneedling RF)', tagline:'Texture, scars, pores & mild-moderate laxity via micro-injury + RF', downtime:'Minimal-moderate — 2–4 days redness', sessions:'3–4 sessions, spaced 4 weeks apart', duration:'12+ months' }
+};
+
+const CONCERN_MATCH = {
+  laxity:{ulthera:1, thermage:1, exilis:.6, mnrf:.4, filler:0},
+  volume:{filler:1, ulthera:.2, thermage:0, exilis:0, mnrf:0},
+  texture:{mnrf:1, thermage:.3, exilis:.2, ulthera:0, filler:0},
+  pigmentation_quality:{mnrf:.7, thermage:.6, exilis:.4, ulthera:.1, filler:0},
+  body_contour:{exilis:1, thermage:.4, ulthera:.2, mnrf:.2, filler:0}
+};
+const SEVERITY_MATCH = {
+  mild:{exilis:1, mnrf:.8, thermage:.7, ulthera:.4, filler:.5},
+  moderate:{ulthera:1, thermage:.8, mnrf:.7, filler:.7, exilis:.4},
+  severe:{ulthera:.8, filler:.6, thermage:.5, mnrf:.4, exilis:.2}
+};
+const AREA_MATCH = {
+  face_upper:{ulthera:1, thermage:.8, mnrf:.6, filler:.5, exilis:.3},
+  face_mid:{filler:1, mnrf:.6, thermage:.6, ulthera:.5, exilis:.3},
+  face_lower:{ulthera:1, thermage:.8, mnrf:.7, filler:.8, exilis:.4},
+  neck:{ulthera:1, thermage:.9, mnrf:.5, exilis:.5, filler:.2},
+  body:{exilis:1, thermage:.6, mnrf:.4, ulthera:.1, filler:0}
+};
+const DOWNTIME_MATCH = {
+  none:{ulthera:1, thermage:1, exilis:1, filler:.6, mnrf:.3},
+  minimal:{filler:1, mnrf:.8, ulthera:.8, thermage:.8, exilis:.9},
+  moderate:{mnrf:1, filler:.8, ulthera:.6, thermage:.6, exilis:.6}
+};
+const BUDGET_MATCH = {
+  economy:{exilis:1, mnrf:.7, filler:.6, thermage:.4, ulthera:.2},
+  mid:{mnrf:.9, thermage:.9, filler:.8, exilis:.7, ulthera:.6},
+  premium:{ulthera:1, thermage:.8, filler:.8, mnrf:.6, exilis:.5}
+};
+const AGE_MATCH = {
+  under35:{exilis:.9, mnrf:1, filler:.7, thermage:.5, ulthera:.3},
+  mid_age:{ulthera:.8, thermage:.9, mnrf:.8, filler:.8, exilis:.6},
+  over50:{ulthera:1, thermage:.8, filler:.7, mnrf:.5, exilis:.3}
+};
+const WEIGHTS = { concern:.40, severity:.20, area:.15, downtime:.15, budget:.05, age:.05 };
+
+function computeRecommendation(){
+  const a = state.answers;
+  const required = ['concern','severity','area','downtime','budget','age'];
+  const missing = required.filter(k=>!a[k]);
+  if(missing.length){
+    alert('Please answer all questions before generating a recommendation.');
+    return;
+  }
+
+  const scores = {};
+  Object.keys(PROCEDURES).forEach(p=>{
+    let s = 0;
+    s += (CONCERN_MATCH[a.concern]?.[p] || 0) * WEIGHTS.concern;
+    s += (SEVERITY_MATCH[a.severity]?.[p] || 0) * WEIGHTS.severity;
+    s += (AREA_MATCH[a.area]?.[p] || 0) * WEIGHTS.area;
+    s += (DOWNTIME_MATCH[a.downtime]?.[p] || 0) * WEIGHTS.downtime;
+    s += (BUDGET_MATCH[a.budget]?.[p] || 0) * WEIGHTS.budget;
+    s += (AGE_MATCH[a.age]?.[p] || 0) * WEIGHTS.age;
+    scores[p] = Math.round(s*100);
+  });
+
+  const ranked = Object.entries(scores).sort((x,y)=>y[1]-x[1]).map(([key,score])=>({key, score, ...PROCEDURES[key]}));
+  state.recs = ranked;
+  renderRecommendation();
+  goToStep(4);
+}
+
+function rationaleFor(key){
+  const a = state.answers;
+  const lines = [];
+  const cLabel = {laxity:'skin laxity / sagging', volume:'volume loss', texture:'texture / scars / pores', pigmentation_quality:'skin quality / pigmentation', body_contour:'body contouring'}[a.concern];
+  const sLabel = {mild:'mild', moderate:'moderate', severe:'severe'}[a.severity];
+  const arLabel = {face_upper:'upper face', face_mid:'mid face', face_lower:'lower face', neck:'neck', body:'body'}[a.area];
+  const dLabel = {none:'no downtime', minimal:'minimal downtime', moderate:'moderate downtime'}[a.downtime];
+
+  lines.push(`Matches primary concern: ${cLabel} (${sLabel} severity)`);
+  lines.push(`Suited to treatment area: ${arLabel}`);
+  lines.push(`Fits downtime tolerance: ${dLabel}`);
+  if(state.findings.some(f=>f.checked)){
+    lines.push(`Supported by ${state.findings.filter(f=>f.checked).length} confirmed AI-flagged finding(s) from the photo review`);
+  }
+  return lines;
+}
+
+function renderRecommendation(){
+  const wrap = document.getElementById('recList');
+  wrap.innerHTML = '';
+  state.recs.slice(0,3).forEach((r, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'rec-card' + (idx===0 ? ' primary' : '');
+    div.innerHTML = `
+      <span class="rec-score">${r.score}% fit</span>
+      <div class="rec-rank">${idx===0 ? 'Primary Recommendation' : idx===1 ? 'Combination / Alternative Option' : 'Also Consider'}</div>
+      <div class="rec-name">${r.name}</div>
+      <div class="rec-tagline">${r.tagline}</div>
+      <div class="rec-meta">
+        <div><b>${r.downtime}</b>Downtime</div>
+        <div><b>${r.sessions}</b>Sessions</div>
+        <div><b>${r.duration}</b>Expected duration</div>
+      </div>
+      <ul class="rationale">${rationaleFor(r.key).map(l=>`<li>${l}</li>`).join('')}</ul>
+    `;
+    wrap.appendChild(div);
+  });
+
+  const safetyWrap = document.getElementById('safetyNote');
+  safetyWrap.innerHTML = '';
+  if(state.answers.severity === 'severe' && state.answers.concern === 'laxity'){
+    safetyWrap.innerHTML = `<div class="safety-note">⚠️ Severe laxity noted: non-surgical HIFU/RF options may offer limited correction. Consider evaluating the patient for surgical options (e.g. facelift) alongside, or instead of, device-based treatment.</div>`;
+  }
+}
+
+/* ---------------- Step 5: Report ---------------- */
+function buildReport(){
+  document.getElementById('reportDate').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric', month:'long', day:'numeric'});
+
+  document.getElementById('reportPatientGrid').innerHTML = `
+    <div><b>Patient</b>${document.getElementById('pName').value || '—'}</div>
+    <div><b>Age</b>${document.getElementById('pAge').value || '—'}</div>
+  `;
+
+  const photoWrap = document.getElementById('reportPhotoWrap');
+  photoWrap.innerHTML = state.photoDataURL ? `<img src="${state.photoDataURL}" style="max-width:140px;border-radius:10px;border:1px solid var(--line);">` : '';
+
+  const confirmed = state.findings.filter(f=>f.checked);
+  document.getElementById('reportFindings').innerHTML = `
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);margin-bottom:6px;">Confirmed AI-Suggested Findings</div>
+    ${confirmed.length ? '<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;">' + confirmed.map(f=>`<li>${f.region}: ${f.label}</li>`).join('') + '</ul>' : '<div style="font-size:13px;color:var(--ink-soft);">No findings confirmed.</div>'}
+  `;
+
+  const a = state.answers;
+  document.getElementById('reportAnswers').innerHTML = `
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);margin-bottom:6px;">Doctor's Assessment</div>
+    <div class="report-grid" style="margin-bottom:0;">
+      <div><b>Primary concern</b>${labelOf('concern', a.concern)}</div>
+      <div><b>Severity</b>${labelOf('severity', a.severity)}</div>
+      <div><b>Area</b>${labelOf('area', a.area)}</div>
+      <div><b>Downtime tolerance</b>${labelOf('downtime', a.downtime)}</div>
+      <div><b>Budget tier</b>${labelOf('budget', a.budget)}</div>
+      <div><b>Age band</b>${labelOf('age', a.age)}</div>
+    </div>
+  `;
+
+  const top = state.recs[0];
+  const alt = state.recs[1];
+  document.getElementById('reportRecommendation').innerHTML = `
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);margin-bottom:6px;">Recommendation</div>
+    <div style="font-size:16px;font-weight:700;">${top.name} <span style="font-weight:400;font-size:12px;color:var(--ink-soft);">(${top.score}% fit)</span></div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:8px;">${top.tagline}</div>
+    <ul style="margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.7;">${rationaleFor(top.key).map(l=>`<li>${l}</li>`).join('')}</ul>
+    <div style="font-size:12.5px;color:var(--ink-soft);">Alternative / combination option: <b>${alt.name}</b> (${alt.score}% fit)</div>
+  `;
+
+  goToStep(5);
+}
+
+function labelOf(q, v){
+  const maps = {
+    concern:{laxity:'Skin laxity / sagging', volume:'Volume loss / hollowing', texture:'Texture, scars or pores', pigmentation_quality:'Skin quality / pigmentation', body_contour:'Body contouring'},
+    severity:{mild:'Mild', moderate:'Moderate', severe:'Severe'},
+    area:{face_upper:'Upper face', face_mid:'Mid face', face_lower:'Lower face', neck:'Neck', body:'Body'},
+    downtime:{none:'None', minimal:'Minimal (1–2 days)', moderate:'Moderate (3–5 days)'},
+    budget:{economy:'Economy', mid:'Mid-range', premium:'Premium'},
+    age:{under35:'Under 35', mid_age:'35–50', over50:'Over 50'}
+  };
+  return maps[q]?.[v] || '—';
+}
+
+goToStep(1);
+</script>
+</body>
+</html>
